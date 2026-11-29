@@ -2,11 +2,14 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
   const required = [
-    "AI_ENABLED",
-    "ALLOWED_USER_ID",
-    "SUPABASE_URL",
-    "SUPABASE_PUBLISHABLE_KEY",
-    "AI_MONTHLY_BUDGET_PLN"
+  "AI_ENABLED",
+  "ALLOWED_USER_ID",
+  "SUPABASE_URL",
+  "SUPABASE_PUBLISHABLE_KEY",
+  "AI_MONTHLY_BUDGET_PLN",
+  "SUPABASE_SECRET_KEY",
+  "OPENAI_API_KEY"
+];
   ];
 
   const configured = required.every(
