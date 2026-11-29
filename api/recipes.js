@@ -10,7 +10,6 @@ export default async function handler(req, res) {
   "SUPABASE_SECRET_KEY",
   "OPENAI_API_KEY"
 ];
-  ];
 
   const configured = required.every(
     key => Boolean(process.env[key])
