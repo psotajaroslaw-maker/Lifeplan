@@ -28,5 +28,33 @@ async function logout(){await queue;await db.auth.signOut();localStorage.removeI
 function cloudSave(){if(!session)return Promise.resolve();let snapshot=JSON.parse(JSON.stringify(s));queue=queue.then(async()=>{let q=rowId?db.from('settings').update({data:snapshot}).eq('id',rowId):db.from('settings').insert({data:snapshot}).select('id').single();let {data,error}=await q;if(error){status('Błąd zapisu: '+error.message);return}if(data?.id)rowId=data.id;status('Zapisano w chmurze')}).catch(e=>status(e.message));return queue}
 async function aiFood(btn){let wish=$('wish').value.trim();if(!wish)return alert('Wpisz zachciankę');if(!session)return alert('Najpierw zaloguj się');btn.disabled=true;btn.textContent='Szukam…';try{let {data}=await db.auth.getSession();let res=await fetch('/api/recipes',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify({wish})});let result=await res.json();if(!res.ok)throw Error(result.error);$('answer').value=JSON.stringify(result.recipes);importFood()}catch(e){alert(e.message)}finally{btn.disabled=false;btn.textContent='Szukaj z AI'}}
 db.auth.getSession().then(({data})=>{if(data.session)loadCloud(data.session)});
+window.addEventListener('DOMContentLoaded', () => {
+  const wish = document.getElementById('wish');
+  if (!wish) return;
 
+  const panel = document.createElement('div');
+  panel.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';
+
+  const sources = [
+    ['🔍 Darmowe przepisy', 'https://www.google.com/search?q='],
+    ['▶ YouTube', 'https://www.youtube.com/results?search_query=']
+  ];
+
+  sources.forEach(([label, url]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = label;
+    btn.onclick = () => {
+      const q = wish.value.trim();
+      if (!q) {
+        alert('Wpisz, na co masz ochotę.');
+        return;
+      }
+      window.open(url + encodeURIComponent(q + ' przepis'), '_blank', 'noopener,noreferrer');
+    };
+    panel.appendChild(btn);
+  });
+
+  wish.insertAdjacentElement('afterend', panel);
+});
 let notified=new Set();setInterval(()=>{let now=Date.now();for(let x of s.tasks){if(x.done||!x.time||notified.has(x.id))continue;let due=new Date(x.date+'T'+x.time).getTime()-Number(x.remind||0)*60000;if(now>=due&&now-due<60000){notified.add(x.id);alert('LifePlan: '+x.name+' — '+x.time)}}},15000);render();</script></html>
